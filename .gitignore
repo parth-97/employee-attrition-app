@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# Model artifacts (regenerate with train_model.py)
+backend/artifacts/*.joblib
+backend/artifacts/*.json
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+
+# Env
+.env

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Employee Attrition Risk Predictor</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <div class="page">
+
+    <header class="site-header">
+      <div class="site-header__inner">
+        <p class="eyebrow">WORKFORCE ANALYTICS &middot; DEMONSTRATION MODEL</p>
+        <h1 class="site-title">Employee Attrition Risk Predictor</h1>
+        <p class="site-subtitle">
+          Enter an employee profile below to generate a machine-learning estimate of attrition risk,
+          trained on historical HR records. Built for exhibition purposes.
+        </p>
+        <div class="model-status" id="modelStatus" role="status" aria-live="polite">
+          <span class="model-status__dot" id="modelStatusDot"></span>
+          <span id="modelStatusText">Checking model status&hellip;</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="layout">
+
+      <section class="card form-card" aria-labelledby="formHeading">
+        <div class="card__tab">Employee Profile</div>
+        <h2 id="formHeading" class="card__heading">Submit employee details</h2>
+
+        <form id="predictionForm" novalidate>
+          <div class="form-grid">
+
+            <div class="field">
+              <label for="age">Age</label>
+              <input type="number" id="age" name="age" min="18" max="60" value="31" required />
+              <p class="field__help">Between 18 and 60 years.</p>
+              <p class="field__error" id="error-age" role="alert"></p>
+            </div>
+
+            <div class="field">
+              <label for="dailyRate">Daily Rate</label>
+              <input type="number" id="dailyRate" name="dailyRate" min="102" max="1499" value="850" required />
+              <p class="field__help">Between 102 and 1499.</p>
+              <p class="field__error" id="error-dailyRate" role="alert"></p>
+            </div>
+
+            <div class="field">
+              <label for="distanceFromHome">Distance From Home</label>
+              <input type="number" id="distanceFromHome" name="distanceFromHome" min="1" max="29" value="8" required />
+              <p class="field__help">Distance in miles, 1 to 29.</p>
+              <p class="field__error" id="error-distanceFromHome" role="alert"></p>
+            </div>
+
+            <div class="field">
+              <label for="jobLevel">Job Level</label>
+              <input type="number" id="jobLevel" name="jobLevel" min="1" max="5" value="2" required />
+              <p class="field__help">Between 1 (entry) and 5 (executive).</p>
+              <p class="field__error" id="error-jobLevel" role="alert"></p>
+            </div>
+
+            <div class="field">
+              <label for="monthlyRate">Monthly Rate</label>
+              <input type="number" id="monthlyRate" name="monthlyRate" min="2094" max="26999" value="14500" required />
+              <p class="field__help">Between 2094 and 26999.</p>
+              <p class="field__error" id="error-monthlyRate" role="alert"></p>
+            </div>
+
+            <div class="field">
+              <label for="overtime">Overtime</label>
+              <select id="overtime" name="overtime" required>
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+              </select>
+              <p class="field__help">Does the employee regularly work overtime?</p>
+              <p class="field__error" id="error-overtime" role="alert"></p>
+            </div>
+
+            <div class="field">
+              <label for="yearsAtCompany">Years at Company</label>
+              <input type="number" id="yearsAtCompany" name="yearsAtCompany" min="0" max="40" value="4" required />
+              <p class="field__help">Cannot exceed total working years.</p>
+              <p class="field__error" id="error-yearsAtCompany" role="alert"></p>
+            </div>
+
+            <div class="field">
+              <label for="totalWorkingYears">Total Working Years</label>
+              <input type="number" id="totalWorkingYears" name="totalWorkingYears" min="0" max="40" value="8" required />
+              <p class="field__help">Total professional experience, 0 to 40.</p>
+              <p class="field__error" id="error-totalWorkingYears" role="alert"></p>
+            </div>
+
+            <div class="field">
+              <label for="maritalStatus">Marital Status</label>
+              <select id="maritalStatus" name="maritalStatus" required>
+                <option value="Single">Single</option>
+                <option value="Married">Married</option>
+                <option value="Divorced">Divorced</option>
+              </select>
+              <p class="field__help">Employee marital status.</p>
+              <p class="field__error" id="error-maritalStatus" role="alert"></p>
+            </div>
+
+            <div class="field">
+              <label for="stockOptionLevel">Stock Option Level</label>
+              <input type="number" id="stockOptionLevel" name="stockOptionLevel" min="0" max="3" value="0" required />
+              <p class="field__help">Between 0 (none) and 3 (highest).</p>
+              <p class="field__error" id="error-stockOptionLevel" role="alert"></p>
+            </div>
+
+          </div>
+
+          <p class="form-error" id="formError" role="alert"></p>
+
+          <div class="form-actions">
+            <button type="submit" id="submitBtn" class="btn btn--primary">
+              <span id="submitBtnText">Predict Attrition Risk</span>
+              <span id="submitSpinner" class="spinner" hidden aria-hidden="true"></span>
+            </button>
+            <button type="button" id="loadExampleBtn" class="btn btn--ghost">Load Example</button>
+            <button type="reset" id="resetBtn" class="btn btn--ghost">Reset</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card result-card" id="resultCard" aria-labelledby="resultHeading" tabindex="-1" hidden>
+        <div class="card__tab">Risk Report</div>
+        <h2 id="resultHeading" class="card__heading">Prediction result</h2>
+
+        <div class="result-top">
+          <div class="result-verdict">
+            <p class="result-verdict__label" id="resultLabel">&mdash;</p>
+            <p class="result-verdict__probability" id="resultProbability">&mdash;</p>
+          </div>
+          <div class="risk-stamp" id="riskStamp">
+            <span id="riskStampText">&mdash;</span>
+          </div>
+        </div>
+
+        <div class="meter" aria-hidden="false">
+          <div class="meter__track">
+            <div class="meter__fill" id="meterFill"></div>
+            <div class="meter__tick" style="left: 35%;"></div>
+            <div class="meter__tick" style="left: 65%;"></div>
+          </div>
+          <div class="meter__scale">
+            <span>0%</span>
+            <span class="meter__scale-mid">35% Low / Medium</span>
+            <span class="meter__scale-mid">65% Medium / High</span>
+            <span>100%</span>
+          </div>
+        </div>
+
+        <dl class="result-probabilities">
+          <div>
+            <dt>Estimated attrition probability</dt>
+            <dd id="probAttrition">&mdash;</dd>
+          </div>
+          <div>
+            <dt>Estimated stay probability</dt>
+            <dd id="probStay">&mdash;</dd>
+          </div>
+        </dl>
+
+        <p class="result-summary" id="resultSummary"></p>
+
+        <div class="submitted-info">
+          <h3>Submitted employee information</h3>
+          <dl class="submitted-info__grid" id="submittedInfoGrid"></dl>
+        </div>
+
+        <p class="model-name">Model used: <span id="resultModelName">&mdash;</span></p>
+      </section>
+
+      <section class="card error-card" id="apiErrorCard" hidden aria-live="assertive">
+        <div class="card__tab card__tab--error">Connection Issue</div>
+        <h2 class="card__heading">Could not reach the prediction service</h2>
+        <p id="apiErrorMessage">The API did not respond as expected.</p>
+        <p class="error-card__hint">
+          Confirm the backend is running at the address configured in
+          <code>frontend/config.js</code>, then try again.
+        </p>
+      </section>
+
+    </main>
+
+    <footer class="site-footer">
+      <p class="disclaimer">
+        This demonstration provides an analytical estimate based on historical data. It may reflect
+        limitations or biases in the training dataset and must not be used as the sole basis for
+        hiring, termination, promotion, compensation, or other employment decisions.
+      </p>
+      <p class="footer-note">No submitted information is collected or stored.</p>
+    </footer>
+
+  </div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
